@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Code Tracker</title>
+    <meta name="theme-color" content="#1e293b">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #0d1117;
+            color: #f0f6fc;
+            padding-bottom: 80px;
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .status-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #1e293b;
+            padding: 12px 16px;
+            z-index: 1000;
+            border-bottom: 2px solid #475569;
+            font-weight: 600;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .code-time {
+            font-size: 24px;
+            color: #fbbf24;
+            font-weight: 800;
+        }
+
+        .cpr-countdown {
+            font-size: 20px;
+            color: #ef4444;
+            text-align: center;
+        }
+
+        .last-epi {
+            font-size: 14px;
+            text-align: right;
+            color: #94a3b8;
+        }
+
+        .mute-btn {
+            position: fixed;
+            top: 60px;
+            right: 16px;
+            width: 48px;
+            height: 48px;
+            background: #475569;
+            border: none;
+            border-radius: 8px;
+            color: #f0f6fc;
+            font-size: 18px;
+            z-index: 1000;
+            cursor: pointer;
+        }
+
+        .mute-btn.muted {
+            background: #dc2626;
+        }
+
+        .container {
+            padding-top: 120px;
+        }
+
+        .tab-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1e293b;
+            border-top: 2px solid #475569;
+            display: flex;
+            z-index: 1000;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px 8px;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tab-btn.active {
+            color: #60a5fa;
+            background: #1e3a8a20;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 16px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .btn {
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            touch-action: manipulation;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+
+        .btn-lg {
+            min-height: 80px;
+            font-size: 22px;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:active {
+            background: #1d4ed8;
+            transform: scale(0.98);
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:active {
+            background: #b91c1c;
+            transform: scale(0.98);
+        }
+
+        .btn-success {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-success:active {
+            background: #15803d;
+            transform: scale(0.98);
+        }
+
+        .btn-warning {
+            background: #d97706;
+            color: white;
+        }
+
+        .btn-warning:active {
+            background: #b45309;
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: #475569;
+            color: white;
+        }
+
+        .btn-secondary:active {
+            background: #334155;
+            transform: scale(0.98);
+        }
+
+        .mode-selection {
+            text-align: center;
+            padding: 32px 16px;
+        }
+
+        .mode-selection h1 {
+            font-size: 32px;
+            margin-bottom: 32px;
+            color: #fbbf24;
+        }
+
+        .mode-buttons {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .weight-input {
+            margin-top: 32px;
+        }
+
+        .weight-input input {
+            width: 100%;
+            padding: 16px;
+            font-size: 18px;
+            background: #374151;
+            border: 2px solid #6b7280;
+            border-radius: 8px;
+            color: #f0f6fc;
+            text-align: center;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .grid-1 {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .rhythm-section {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #475569;
+        }
+
+        .rhythm-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-shockable {
+            background: #dc2626;
+        }
+
+        .btn-nonshockable {
+            background: #2563eb;
+        }
+
+        .medication-grid {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .med-card {
+            background: #1e293b;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid #475569;
+        }
+
+        .med-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .med-name {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .med-timer {
+            font-size: 16px;
+            color: #fbbf24;
+        }
+
+        .med-dose {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+
+        .shock-counter {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 2px solid #dc2626;
+        }
+
+        .shock-count {
+            font-size: 48px;
+            font-weight: 800;
+            color: #dc2626;
+            margin-bottom: 8px;
+        }
+
+        .shock-energy {
+            font-size: 18px;
+            color: #94a3b8;
+            margin-bottom: 16px;
+        }
+
+        .event-log {
+            max-height: 400px;
+            overflow-y: auto;
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .log-entry {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #374151;
+            border-radius: 8px;
+            border-left: 4px solid #60a5fa;
+        }
+
+        .log-time {
+            font-size: 12px;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .log-text {
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .manual-log {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .manual-log input {
+            flex: 1;
+            padding: 12px;
+            background: #374151;
+            border: 1px solid #6b7280;
+            border-radius: 8px;
+            color: #f0f6fc;
+        }
+
+        .checklist {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .checklist-section {
+            margin-bottom: 24px;
+        }
+
+        .checklist-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #fbbf24;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #374151;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+        }
+
+        .algorithm {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .algorithm-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #fbbf24;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .algorithm-content {
+            display: none;
+            padding-top: 16px;
+            border-top: 1px solid #475569;
+        }
+
+        .algorithm-content.show {
+            display: block;
+        }
+
+        .flowchart-step {
+            background: #374151;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid #60a5fa;
+        }
+
+        .report-section {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .report-stat {
+            text-align: center;
+            padding: 16px;
+            background: #374151;
+            border-radius: 8px;
+        }
+
+        .report-stat-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #60a5fa;
+        }
+
+        .report-stat-label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .pulse {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .countdown-critical {
+            color: #dc2626;
+            animation: pulse 0.5s infinite;
+        }
+
+        @media (max-width: 480px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .report-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="status-bar">
+        <div class="status-grid">
+            <div class="code-time" id="codeTime">00:00</div>
+            <div class="cpr-countdown" id="cprCountdown">--:--</div>
+            <div class="last-epi" id="lastEpi">No Epi</div>
+        </div>
+    </div>
+
+    <button class="mute-btn" id="muteBtn">🔊</button>
+
+    <div class="container">
+        <!-- Mode Selection -->
+        <div class="mode-selection" id="modeSelection">
+            <h1>Code Tracker</h1>
+            <div class="mode-buttons">
+                <button class="btn btn-lg btn-primary" onclick="selectMode('acls')">Adult ACLS</button>
+                <button class="btn btn-lg btn-warning" onclick="selectMode('pals')">Pediatric PALS</button>
+            </div>
+            <div class="weight-input" id="weightInput" style="display: none;">
+                <input type="number" id="patientWeight" placeholder="Patient weight (kg)" min="1" max="200">
+            </div>
+        </div>
+
+        <!-- Main Tab -->
+        <div class="tab-content active" id="mainTab">
+            <!-- Rhythm Section -->
+            <div class="rhythm-section">
+                <h3 style="margin-bottom: 16px; color: #fbbf24;">Rhythm</h3>
+                <div class="rhythm-buttons">
+                    <button class="btn btn-lg btn-shockable" id="shockableBtn" onclick="setRhythm('shockable')">
+                        Shockable<br><small>VF / pVT</small>
+                    </button>
+                    <button class="btn btn-lg btn-nonshockable" id="nonshockableBtn" onclick="setRhythm('nonshockable')">
+                        Non-Shockable<br><small>PEA / Asystole</small>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid-1">
+                <button class="btn btn-lg btn-success" id="beginCodeBtn" onclick="beginCode()">BEGIN CODE</button>
+                <button class="btn btn-lg btn-primary" id="rhythmCheckBtn" onclick="rhythmCheck()" disabled>RHYTHM CHECK</button>
+                <button class="btn btn-lg btn-success hidden" id="roscBtn" onclick="rosc()">🎯 ROSC</button>
+            </div>
+
+            <!-- Shock Counter -->
+            <div class="shock-counter" id="shockCounter" style="display: none;">
+                <div class="shock-count" id="shockCount">0</div>
+                <div class="shock-energy" id="shockEnergy">Next: 200J</div>
+                <button class="btn btn-danger" onclick="deliverShock()">⚡ SHOCK</button>
+            </div>
+
+            <!-- Medications -->
+            <div class="medication-grid" id="medicationGrid">
+                <!-- Dynamic medication cards will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Log Tab -->
+        <div class="tab-content" id="logTab">
+            <div class="manual-log">
+                <input type="text" id="manualLogInput" placeholder="Manual log entry...">
+                <button class="btn btn-primary" onclick="addManualLog()">Add</button>
+            </div>
+            <div class="event-log" id="eventLog">
+                <!-- Log entries will be inserted here -->
+            </div>
+        </div>
+
+        <!-- H's and T's Tab -->
+        <div class="tab-content" id="htsTab">
+            <div class="checklist">
+                <div class="checklist-section">
+                    <div class="checklist-title">H's</div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="hypovolemia">
+                        <label for="hypovolemia">Hypovolemia</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="hypoxia">
+                        <label for="hypoxia">Hypoxia</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="hydrogen">
+                        <label for="hydrogen">Hydrogen ion (acidosis)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="hyperkalemia">
+                        <label for="hyperkalemia">Hypo/Hyperkalemia</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="hypothermia">
+                        <label for="hypothermia">Hypothermia</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="hypoglycemia">
+                        <label for="hypoglycemia">Hypoglycemia</label>
+                    </div>
+                </div>
+
+                <div class="checklist-section">
+                    <div class="checklist-title">T's</div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="tension">
+                        <label for="tension">Tension pneumothorax</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="tamponade">
+                        <label for="tamponade">Tamponade (cardiac)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="toxins">
+                        <label for="toxins">Toxins</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="thrombosis_pe">
+                        <label for="thrombosis_pe">Thrombosis (pulmonary)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="thrombosis_coronary">
+                        <label for="thrombosis_coronary">Thrombosis (coronary)</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reference Tab -->
+        <div class="tab-content" id="referenceTab">
+            <div class="algorithm">
+                <div class="algorithm-title" onclick="toggleAlgorithm('acls-algorithm')">
+                    ACLS Algorithm <span>▼</span>
+                </div>
+                <div class="algorithm-content" id="acls-algorithm">
+                    <div class="flowchart-step">1. Start CPR, give oxygen, attach monitor/defibrillator</div>
+                    <div class="flowchart-step">2. Check rhythm - Shockable?</div>
+                    <div class="flowchart-step">3A. Shockable: Shock → CPR 2 min → Epinephrine → CPR 2 min → Shock</div>
+                    <div class="flowchart-step">3B. Non-Shockable: CPR 2 min → Epinephrine → CPR 2 min</div>
+                    <div class="flowchart-step">4. Search for and treat reversible causes (H's and T's)</div>
+                    <div class="flowchart-step">5. Advanced airway if indicated</div>
+                    <div class="flowchart-step">6. Waveform capnography if available</div>
+                </div>
+            </div>
+
+            <div class="algorithm">
+                <div class="algorithm-title" onclick="toggleAlgorithm('pals-algorithm')">
+                    PALS Algorithm <span>▼</span>
+                </div>
+                <div class="algorithm-content" id="pals-algorithm">
+                    <div class="flowchart-step">1. Start CPR, give oxygen, attach monitor/defibrillator</div>
+                    <div class="flowchart-step">2. Check rhythm - Shockable?</div>
+                    <div class="flowchart-step">3A. Shockable: Shock 2 J/kg → CPR 2 min → Epinephrine → Shock 4 J/kg</div>
+                    <div class="flowchart-step">3B. Non-Shockable: CPR 2 min → Epinephrine → CPR 2 min</div>
+                    <div class="flowchart-step">4. Consider advanced airway, capnography</div>
+                    <div class="flowchart-step">5. Search for and treat reversible causes</div>
+                    <div class="flowchart-step">6. If asystole/slow PEA: Consider pacing</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Tab -->
+        <div class="tab-content" id="reportTab">
+            <div class="report-section">
+                <h3 style="margin-bottom: 16px; color: #fbbf24;">Code Summary</h3>
+                <div class="report-grid">
+                    <div class="report-stat">
+                        <div class="report-stat-value" id="totalDuration">0:00</div>
+                        <div class="report-stat-label">Total Duration</div>
+                    </div>
+                    <div class="report-stat">
+                        <div class="report-stat-value" id="totalShocks">0</div>
+                        <div class="report-stat-label">Total Shocks</div>
+                    </div>
+                    <div class="report-stat">
+                        <div class="report-stat-value" id="totalEpinephrine">0</div>
+                        <div class="report-stat-label">Epinephrine Doses</div>
+                    </div>
+                    <div class="report-stat">
+                        <div class="report-stat-value" id="finalOutcome">Ongoing</div>
+                        <div class="report-stat-label">Outcome</div>
+                    </div>
+                </div>
+                <div class="grid-1">
+                    <button class="btn btn-primary" onclick="generateReport()">📋 Generate Full Report</button>
+                    <button class="btn btn-secondary" onclick="copyReport()">📄 Copy to Clipboard</button>
+                </div>
+            </div>
+            <div id="fullReport" class="report-section" style="display: none;">
+                <h4 style="margin-bottom: 12px;">Full Event Log</h4>
+                <div id="reportContent" style="font-family: monospace; font-size: 14px; white-space: pre-line; background: #374151; padding: 16px; border-radius: 8px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('mainTab')">
+            <span>⚡</span>
+            <span>Main</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('logTab')">
+            <span>📝</span>
+            <span>Log</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('htsTab')">
+            <span>✓</span>
+            <span>H&T's</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('referenceTab')">
+            <span>📚</span>
+            <span>Reference</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('reportTab')">
+            <span>📊</span>
+            <span>Report</span>
+        </button>
+    </div>
+
+    <script>
+        // Global state
+        let appState = {
+            mode: null, // 'acls' or 'pals'
+            patientWeight: null,
+            codeStartTime: null,
+            codeActive: false,
+            currentRhythm: null, // 'shockable' or 'nonshockable'
+            cprStartTime: null,
+            cprActive: false,
+            lastEpinephrineTime: null,
+            shockCount: 0,
+            epinephrineCount: 0,
+            amiodaroneCount: 0,
+            lidocaineCount: 0,
+            outcome: 'Ongoing',
+            eventLog: [],
+            audioMuted: false,
+            timers: {}
+        };
+
+        // Audio system
+        let audioContext = null;
+
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playTone(frequency, duration, volume = 0.1) {
+            if (appState.audioMuted || !audioContext) return;
+
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'sine';
+
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(volume, audioContext.currentTime + 0.01);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+
+            // Vibration
+            if (navigator.vibrate) {
+                navigator.vibrate(200);
+            }
+        }
+
+        function alertCPRComplete() {
+            // Triple beep for CPR complete
+            playTone(800, 0.2);
+            setTimeout(() => playTone(800, 0.2), 250);
+            setTimeout(() => playTone(800, 0.2), 500);
+        }
+
+        function alertEpinephrineDue() {
+            // Long beep for epinephrine
+            playTone(1000, 0.5);
+        }
+
+        function alertRhythmCheck() {
+            // Two-tone for rhythm check
+            playTone(600, 0.3);
+            setTimeout(() => playTone(900, 0.3), 350);
+        }
+
+        // Timer functions
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateTimers() {
+            const now = Date.now();
+
+            // Code timer
+            if (appState.codeActive && appState.codeStartTime) {
+                const elapsed = Math.floor((now - appState.codeStartTime) / 1000);
+                document.getElementById('codeTime').textContent = formatTime(elapsed);
+            }
+
+            // CPR timer
+            if (appState.cprActive && appState.cprStartTime) {
+                const elapsed = Math.floor((now - appState.cprStartTime) / 1000);
+                const remaining = Math.max(0, 120 - elapsed);
+                const countdown = document.getElementById('cprCountdown');
+                countdown.textContent = formatTime(remaining);
+
+                if (remaining <= 10 && remaining > 0) {
+                    countdown.classList.add('countdown-critical');
+                } else {
+                    countdown.classList.remove('countdown-critical');
+                }
+
+                if (remaining === 0) {
+                    alertCPRComplete();
+                    pauseCPR();
+                }
+            }
+
+            // Epinephrine timer
+            if (appState.lastEpinephrineTime) {
+                const elapsed = Math.floor((now - appState.lastEpinephrineTime) / 1000);
+                const remaining = Math.max(0, 180 - elapsed); // 3 minutes
+                document.getElementById('lastEpi').textContent = remaining > 0 ? 
+                    `Epi in ${formatTime(remaining)}` : 'Epi DUE!';
+
+                if (remaining === 0) {
+                    alertEpinephrineDue();
+                }
+            }
+        }
+
+        // Mode selection
+        function selectMode(mode) {
+            appState.mode = mode;
+            if (mode === 'pals') {
+                document.getElementById('weightInput').style.display = 'block';
+            } else {
+                document.getElementById('modeSelection').style.display = 'none';
+                initializeCode();
+            }
+        }
+
+        // Initialize code after mode selection
+        function initializeCode() {
+            if (appState.mode === 'pals') {
+                const weight = parseFloat(document.getElementById('patientWeight').value);
+                if (!weight || weight < 1 || weight > 200) {
+                    alert('Please enter a valid weight (1-200 kg)');
+                    return;
+                }
+                appState.patientWeight = weight;
+            }
+
+            document.getElementById('modeSelection').style.display = 'none';
+            document.getElementById('beginCodeBtn').disabled = false;
+            initMedicationCards();
+            saveState();
+        }
+
+        // Begin code
+        function beginCode() {
+            initAudio();
+            appState.codeActive = true;
+            appState.codeStartTime = Date.now();
+            
+            logEvent('Code started', 'success');
+            
+            document.getElementById('beginCodeBtn').textContent = 'CODE ACTIVE';
+            document.getElementById('beginCodeBtn').disabled = true;
+            document.getElementById('rhythmCheckBtn').disabled = false;
+            document.getElementById('roscBtn').classList.remove('hidden');
+
+            startCPR();
+            saveState();
+        }
+
+        // CPR management
+        function startCPR() {
+            appState.cprActive = true;
+            appState.cprStartTime = Date.now();
+            logEvent('CPR started', 'info');
+            saveState();
+        }
+
+        function pauseCPR() {
+            appState.cprActive = false;
+            appState.cprStartTime = null;
+            document.getElementById('cprCountdown').textContent = 'PAUSED';
+            logEvent('CPR paused for rhythm check', 'info');
+            alertRhythmCheck();
+            saveState();
+        }
+
+        function rhythmCheck() {
+            if (appState.cprActive) {
+                pauseCPR();
+            } else {
+                startCPR();
+                document.getElementById('rhythmCheckBtn').textContent = 'RHYTHM CHECK';
+            }
+        }
+
+        // Rhythm management
+        function setRhythm(rhythm) {
+            appState.currentRhythm = rhythm;
+            
+            // Update UI
+            document.querySelectorAll('.rhythm-buttons .btn').forEach(btn => {
+                btn.style.opacity = '0.5';
+            });
+            
+            if (rhythm === 'shockable') {
+                document.getElementById('shockableBtn').style.opacity = '1';
+                document.getElementById('shockCounter').style.display = 'block';
+                logEvent('Rhythm: Shockable (VF/pVT)', 'danger');
+            } else {
+                document.getElementById('nonshockableBtn').style.opacity = '1';
+                document.getElementById('shockCounter').style.display = 'none';
+                logEvent('Rhythm: Non-shockable (PEA/Asystole)', 'primary');
+            }
+            
+            updateShockEnergy();
+            updateMedicationCards();
+            saveState();
+        }
+
+        // Shock management
+        function deliverShock() {
+            appState.shockCount++;
+            const energy = getShockEnergy();
+            
+            logEvent(`Shock delivered: ${energy}J (#${appState.shockCount})`, 'danger');
+            
+            document.getElementById('shockCount').textContent = appState.shockCount;
+            updateShockEnergy();
+            
+            // Vibration feedback
+            if (navigator.vibrate) {
+                navigator.vibrate([200, 100, 200]);
+            }
+            
+            saveState();
+        }
+
+        function getShockEnergy() {
+            if (appState.mode === 'acls') {
+                return 200; // Adult: 200J biphasic
+            } else {
+                // Pediatric energy calculation
+                const weight = appState.patientWeight || 10;
+                if (appState.shockCount === 0) {
+                    return Math.min(200, weight * 2);
+                } else if (appState.shockCount === 1) {
+                    return Math.min(200, weight * 4);
+                } else {
+                    return Math.min(200, weight * 4); // 4-10 J/kg, capped at 200
+                }
+            }
+        }
+
+        function updateShockEnergy() {
+            const nextEnergy = getShockEnergy();
+            document.getElementById('shockEnergy').textContent = `Next: ${nextEnergy}J`;
+        }
+
+        // Medication management
+        function initMedicationCards() {
+            const container = document.getElementById('medicationGrid');
+            container.innerHTML = '';
+
+            if (appState.mode === 'acls') {
+                createMedicationCard('epinephrine', 'Epinephrine', '1mg IV/IO', 'Every 3-5 min');
+                if (appState.currentRhythm === 'shockable') {
+                    createMedicationCard('amiodarone', 'Amiodarone', '300mg → 150mg', 'After 2nd shock');
+                    createMedicationCard('lidocaine', 'Lidocaine', '1-1.5 mg/kg', 'Alternative to amiodarone');
+                }
+            } else {
+                const weight = appState.patientWeight || 10;
+                const epiDose = (weight * 0.01).toFixed(2);
+                const amioDose = (weight * 5).toFixed(0);
+                
+                createMedicationCard('epinephrine', 'Epinephrine', `${epiDose}mg IV/IO`, 'Every 3-5 min');
+                if (appState.currentRhythm === 'shockable') {
+                    createMedicationCard('amiodarone', 'Amiodarone', `${Math.min(amioDose, 300)}mg`, 'Max 300mg first dose');
+                }
+            }
+        }
+
+        function createMedicationCard(id, name, dose, frequency) {
+            const container = document.getElementById('medicationGrid');
+            const card = document.createElement('div');
+            card.className = 'med-card';
+            card.innerHTML = `
+                <div class="med-header">
+                    <div class="med-name">${name}</div>
+                    <div class="med-timer" id="${id}Timer">Ready</div>
+                </div>
+                <div class="med-dose">${dose}</div>
+                <div style="color: #94a3b8; font-size: 12px; margin-bottom: 12px;">${frequency}</div>
+                <button class="btn btn-warning" onclick="giveMedication('${id}')">Give ${name}</button>
+            `;
+            container.appendChild(card);
+        }
+
+        function giveMedication(medication) {
+            const now = Date.now();
+            
+            if (medication === 'epinephrine') {
+                appState.epinephrineCount++;
+                appState.lastEpinephrineTime = now;
+                
+                const dose = appState.mode === 'acls' ? '1mg' : 
+                    `${(appState.patientWeight * 0.01).toFixed(2)}mg`;
+                logEvent(`Epinephrine ${dose} given (#${appState.epinephrineCount})`, 'warning');
+                
+            } else if (medication === 'amiodarone') {
+                appState.amiodaroneCount++;
+                
+                let dose;
+                if (appState.mode === 'acls') {
+                    dose = appState.amiodaroneCount === 1 ? '300mg' : '150mg';
+                } else {
+                    const calcDose = appState.patientWeight * 5;
+                    dose = appState.amiodaroneCount === 1 ? 
+                        `${Math.min(calcDose, 300)}mg` : `${Math.min(calcDose, 150)}mg`;
+                }
+                
+                logEvent(`Amiodarone ${dose} given (#${appState.amiodaroneCount})`, 'warning');
+                
+            } else if (medication === 'lidocaine') {
+                appState.lidocaineCount++;
+                const dose = appState.lidocaineCount === 1 ? '1-1.5 mg/kg' : '0.5-0.75 mg/kg';
+                logEvent(`Lidocaine ${dose} given (#${appState.lidocaineCount})`, 'warning');
+            }
+
+            updateMedicationCards();
+            saveState();
+        }
+
+        function updateMedicationCards() {
+            // This would update medication timers and availability
+            // Implementation depends on specific medication timing requirements
+        }
+
+        // Event logging
+        function logEvent(text, type = 'info') {
+            const now = Date.now();
+            const elapsed = appState.codeStartTime ? Math.floor((now - appState.codeStartTime) / 1000) : 0;
+            
+            const entry = {
+                timestamp: now,
+                elapsed: elapsed,
+                text: text,
+                type: type
+            };
+            
+            appState.eventLog.push(entry);
+            updateEventLog();
+            saveState();
+        }
+
+        function updateEventLog() {
+            const container = document.getElementById('eventLog');
+            container.innerHTML = '';
+            
+            appState.eventLog.slice(-20).reverse().forEach(entry => {
+                const div = document.createElement('div');
+                div.className = 'log-entry';
+                div.innerHTML = `
+                    <div class="log-time">${formatTime(entry.elapsed)}</div>
+                    <div class="log-text">${entry.text}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function addManualLog() {
+            const input = document.getElementById('manualLogInput');
+            const text = input.value.trim();
+            if (text) {
+                logEvent(text, 'info');
+                input.value = '';
+            }
+        }
+
+        // ROSC (Return of Spontaneous Circulation)
+        function rosc() {
+            appState.codeActive = false;
+            appState.cprActive = false;
+            appState.outcome = 'ROSC';
+            
+            logEvent('🎯 RETURN OF SPONTANEOUS CIRCULATION (ROSC)', 'success');
+            
+            document.getElementById('finalOutcome').textContent = 'ROSC';
+            document.getElementById('finalOutcome').style.color = '#16a34a';
+            
+            // Update UI
+            document.getElementById('roscBtn').textContent = '✅ ROSC ACHIEVED';
+            document.getElementById('roscBtn').disabled = true;
+            document.getElementById('rhythmCheckBtn').disabled = true;
+            
+            saveState();
+        }
+
+        // Tab management
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        // Algorithm reference
+        function toggleAlgorithm(algorithmId) {
+            const content = document.getElementById(algorithmId);
+            const title = content.previousElementSibling;
+            const arrow = title.querySelector('span');
+            
+            content.classList.toggle('show');
+            arrow.textContent = content.classList.contains('show') ? '▲' : '▼';
+        }
+
+        // Report generation
+        function generateReport() {
+            const report = createFullReport();
+            document.getElementById('reportContent').textContent = report;
+            document.getElementById('fullReport').style.display = 'block';
+            
+            // Update summary stats
+            const duration = appState.codeStartTime ? 
+                Math.floor((Date.now() - appState.codeStartTime) / 1000) : 0;
+            document.getElementById('totalDuration').textContent = formatTime(duration);
+            document.getElementById('totalShocks').textContent = appState.shockCount;
+            document.getElementById('totalEpinephrine').textContent = appState.epinephrineCount;
+        }
+
+        function createFullReport() {
+            const duration = appState.codeStartTime ? 
+                Math.floor((Date.now() - appState.codeStartTime) / 1000) : 0;
+            
+            let report = `CODE TRACKER REPORT
+========================
+
+Patient: ${appState.mode === 'pals' ? `Pediatric (${appState.patientWeight}kg)` : 'Adult'}
+Protocol: ${appState.mode === 'acls' ? 'ACLS' : 'PALS'}
+Duration: ${formatTime(duration)}
+Outcome: ${appState.outcome}
+
+SUMMARY:
+- Total Shocks: ${appState.shockCount}
+- Epinephrine doses: ${appState.epinephrineCount}
+- Amiodarone doses: ${appState.amiodaroneCount}
+- Lidocaine doses: ${appState.lidocaineCount}
+
+EVENT LOG:
+==========
+`;
+            
+            appState.eventLog.forEach(entry => {
+                report += `${formatTime(entry.elapsed)} - ${entry.text}\n`;
+            });
+            
+            report += `\nGenerated: ${new Date().toLocaleString()}`;
+            
+            return report;
+        }
+
+        function copyReport() {
+            const report = createFullReport();
+            navigator.clipboard.writeText(report).then(() => {
+                alert('Report copied to clipboard');
+            }).catch(() => {
+                alert('Could not copy to clipboard');
+            });
+        }
+
+        // Audio mute
+        function toggleMute() {
+            appState.audioMuted = !appState.audioMuted;
+            const btn = document.getElementById('muteBtn');
+            btn.textContent = appState.audioMuted ? '🔇' : '🔊';
+            btn.classList.toggle('muted', appState.audioMuted);
+            saveState();
+        }
+
+        // State persistence
+        function saveState() {
+            localStorage.setItem('codeTrackerState', JSON.stringify(appState));
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('codeTrackerState');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    // Only restore if code is active
+                    if (parsed.codeActive) {
+                        appState = { ...appState, ...parsed };
+                        restoreUI();
+                    }
+                } catch (e) {
+                    console.error('Error loading state:', e);
+                }
+            }
+        }
+
+        function restoreUI() {
+            if (appState.mode) {
+                document.getElementById('modeSelection').style.display = 'none';
+                initMedicationCards();
+                
+                if (appState.codeActive) {
+                    document.getElementById('beginCodeBtn').textContent = 'CODE ACTIVE';
+                    document.getElementById('beginCodeBtn').disabled = true;
+                    document.getElementById('rhythmCheckBtn').disabled = false;
+                    document.getElementById('roscBtn').classList.remove('hidden');
+                }
+                
+                if (appState.currentRhythm) {
+                    setRhythm(appState.currentRhythm);
+                }
+                
+                updateEventLog();
+            }
+            
+            // Restore mute state
+            if (appState.audioMuted) {
+                document.getElementById('muteBtn').textContent = '🔇';
+                document.getElementById('muteBtn').classList.add('muted');
+            }
+        }
+
+        // Event listeners
+        document.getElementById('muteBtn').addEventListener('click', toggleMute);
+        document.getElementById('manualLogInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addManualLog();
+            }
+        });
+
+        // Weight input validation
+        document.getElementById('patientWeight').addEventListener('change', (e) => {
+            const weight = parseFloat(e.target.value);
+            if (weight && weight >= 1 && weight <= 200 && appState.mode === 'pals') {
+                const beginBtn = document.createElement('button');
+                beginBtn.className = 'btn btn-lg btn-success';
+                beginBtn.textContent = 'Begin PALS Code';
+                beginBtn.style.marginTop = '20px';
+                beginBtn.onclick = initializeCode;
+                
+                const existing = document.querySelector('#weightInput button');
+                if (existing) existing.remove();
+                
+                document.getElementById('weightInput').appendChild(beginBtn);
+            }
+        });
+
+        // Initialize app
+        function init() {
+            loadState();
+            
+            // Start timer updates
+            setInterval(updateTimers, 100);
+            
+            // Register service worker
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('SW registered'))
+                    .catch(err => console.log('SW registration failed'));
+            }
+            
+            // Install prompt
+            let deferredPrompt;
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                
+                // Show install button if needed
+                const installBtn = document.createElement('button');
+                installBtn.textContent = '📱 Install App';
+                installBtn.className = 'btn btn-secondary';
+                installBtn.style.position = 'fixed';
+                installBtn.style.bottom = '90px';
+                installBtn.style.right = '16px';
+                installBtn.style.zIndex = '1000';
+                
+                installBtn.addEventListener('click', () => {
+                    deferredPrompt.prompt();
+                    deferredPrompt.userChoice.then(() => {
+                        deferredPrompt = null;
+                        installBtn.remove();
+                    });
+                });
+                
+                document.body.appendChild(installBtn);
+            });
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
